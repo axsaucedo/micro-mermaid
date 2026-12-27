@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="478" viewBox="-20 -20 450 478" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<rect x="-20" y="-20" width="450" height="478" rx="10" fill="#0e0b16"/>
+<path d="M40.0 37.9L40.0 130.0" fill="none" stroke="#968eb0" stroke-width="1.2"/>
+<path d="M40.0 147.0L40.0 241.5" fill="none" stroke="#968eb0" stroke-width="1.2"/>
+<path d="M40.0 258.5L40.0 400.5" fill="none" stroke="#968eb0" stroke-width="1.2"/>
+<path d="M227.2 37.9L227.2 400.5" fill="none" stroke="#968eb0" stroke-width="1.2"/>
+<path d="M370.2 37.9L370.2 400.5" fill="none" stroke="#968eb0" stroke-width="1.2"/>
+<rect x="0.0" y="0.0" width="80.0" height="37.9" rx="6.0" fill="#1c1530" stroke="#6d5ba0" stroke-width="1.2"/>
+<text x="40.0" y="23.9" text-anchor="middle" textLength="45.5" fill="#e8e4f4">Reader</text>
+<rect x="187.2" y="0.0" width="80.0" height="37.9" rx="6.0" fill="#1c1530" stroke="#6d5ba0" stroke-width="1.2"/>
+<text x="227.2" y="23.9" text-anchor="middle" textLength="46.0" fill="#e8e4f4">Library</text>
+<rect x="330.2" y="0.0" width="80.0" height="37.9" rx="6.0" fill="#1c1530" stroke="#6d5ba0" stroke-width="1.2"/>
+<text x="370.2" y="23.9" text-anchor="middle" textLength="34.6" fill="#e8e4f4">Store</text>
+<text x="133.6" y="65.8" text-anchor="middle" textLength="95.5" fill="#beb6d6">Ask for a book</text>
+<path d="M40.0 74.7L219.2 74.7" fill="none" stroke="#968eb0" stroke-width="1.2"/>
+<polygon points="227.2,74.7 219.2,78.1 219.2,71.3" fill="#968eb0"/>
+<text x="298.7" y="102.6" text-anchor="middle" textLength="115.0" fill="#beb6d6">Is it on the shelf?</text>
+<path d="M227.2 111.6L362.2 111.6" fill="none" stroke="#968eb0" stroke-width="1.2"/>
+<polygon points="370.2,111.6 362.2,114.9 362.2,108.2" fill="#968eb0"/>
+<text x="298.7" y="175.3" text-anchor="middle" textLength="25.2" fill="#beb6d6">Yes</text>
+<path d="M370.2 184.2L235.2 184.2" fill="none" stroke="#968eb0" stroke-width="1.2" stroke-dasharray="4 3"/>
+<polygon points="227.2,184.2 235.2,180.9 235.2,187.6" fill="#968eb0"/>
+<text x="133.6" y="212.2" text-anchor="middle" textLength="59.0" fill="#beb6d6">Here it is</text>
+<path d="M227.2 221.1L48.0 221.1" fill="none" stroke="#968eb0" stroke-width="1.2" stroke-dasharray="4 3"/>
+<polygon points="40.0,221.1 48.0,217.7 48.0,224.5" fill="#968eb0"/>
+<text x="298.7" y="282.9" text-anchor="middle" textLength="95.1" fill="#beb6d6">No, due Friday</text>
+<path d="M370.2 291.8L235.2 291.8" fill="none" stroke="#968eb0" stroke-width="1.2" stroke-dasharray="4 3"/>
+<polygon points="227.2,291.8 235.2,288.4 235.2,295.2" fill="#968eb0"/>
+<text x="133.6" y="319.7" text-anchor="middle" textLength="130.1" fill="#beb6d6">We will write to you</text>
+<path d="M227.2 328.7L48.0 328.7" fill="none" stroke="#968eb0" stroke-width="1.2" stroke-dasharray="4 3"/>
+<polygon points="40.0,328.7 48.0,325.3 48.0,332.0" fill="#968eb0"/>
+<rect x="48.0" y="342.7" width="167.2" height="29.9" rx="5.0" fill="#2c2416" stroke="#967a3e" stroke-width="1.2"/>
+<text x="131.6" y="362.6" text-anchor="middle" textLength="147.2" fill="#f0e2be">Comes back on Friday</text>
+<rect x="16.0" y="125.6" width="378.2" height="261.0" rx="6.0" fill="none" stroke="#483c6c" stroke-width="1.2" stroke-dasharray="4 3"/>
+<path d="M16.0 235.1L394.2 235.1" fill="none" stroke="#483c6c" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="16.0" y="125.6" width="32.1" height="25.9" rx="4.0" fill="none" stroke="#483c6c" stroke-width="1.2"/>
+<text x="32.0" y="143.5" text-anchor="middle" textLength="16.1" fill="#beb6d6">alt</text>
+<text x="98.6" y="143.5" text-anchor="middle" textLength="77.0" fill="#beb6d6">on the shelf</text>
+<text x="52.5" y="255.0" text-anchor="middle" textLength="48.9" fill="#beb6d6">lent out</text>
+<rect x="0.0" y="400.5" width="80.0" height="37.9" rx="6.0" fill="#1c1530" stroke="#6d5ba0" stroke-width="1.2"/>
+<text x="40.0" y="424.4" text-anchor="middle" textLength="45.5" fill="#e8e4f4">Reader</text>
+<rect x="187.2" y="400.5" width="80.0" height="37.9" rx="6.0" fill="#1c1530" stroke="#6d5ba0" stroke-width="1.2"/>
+<text x="227.2" y="424.4" text-anchor="middle" textLength="46.0" fill="#e8e4f4">Library</text>
+<rect x="330.2" y="400.5" width="80.0" height="37.9" rx="6.0" fill="#1c1530" stroke="#6d5ba0" stroke-width="1.2"/>
+<text x="370.2" y="424.4" text-anchor="middle" textLength="34.6" fill="#e8e4f4">Store</text>
+</svg>
