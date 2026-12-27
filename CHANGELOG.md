@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 - unreleased
+
+First release.
+
+- Reads flowcharts, sequence diagrams and state diagrams, a part of each. The README has the list.
+- Gives back plain shapes with their places. It has no font: the caller says how large a line of text is, and draws the shapes.
+- What it does not read is an error with its line. What cannot change the meaning is passed over and listed.
+- An example that writes SVG.

@@ -1,0 +1,19 @@
+[package]
+name = "micro-mermaid"
+version = "0.1.0"
+edition = "2024"
+# The guard against an accident: taken out in the commit that publishes.
+publish = false
+license = "Apache-2.0"
+description = "A small Mermaid renderer in pure Rust: flowcharts, sequence and state diagrams as plain shapes. No browser, no Node, no dependencies."
+repository = "https://github.com/axsaucedo/micro-mermaid"
+readme = "README.md"
+keywords = ["mermaid", "diagram", "flowchart", "sequence", "layout"]
+categories = ["visualization", "rendering", "parser-implementations"]
+exclude = ["/tests", "/docs", "/adrs", "/.github", "/AGENTS.md", "/CLAUDE.md"]
+
+[dependencies]
+
+# The tests draw thousands of random and broken diagrams.
+[profile.dev]
+opt-level = 2
