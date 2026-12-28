@@ -22,7 +22,7 @@ fn the_examples_are_drawn_whole() {
 
 #[test]
 fn a_broken_source_is_an_error_and_not_a_crash() {
-    let odd = ["", "%%{", "---", "subgraph a", "a[(", "a --> ", "end", "\u{301}\u{10ffff}", "\"", "note right of a", ":::", "|"];
+    let odd = ["", "%%{", "---", "subgraph a", "a[(", "a --> ", "end", "\u{301}\u{10ffff}", "\"", "note right of a", ":::", "|", "#a\u{a0};"];
     for (_, source) in sources() {
         let all: Vec<char> = source.chars().collect();
         // Every fifth place: all of them take minutes and found nothing more.

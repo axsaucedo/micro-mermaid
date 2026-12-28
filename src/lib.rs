@@ -126,7 +126,8 @@ pub(crate) fn wrong<T>(line: usize, text: impl Into<String>) -> Result<T, Error>
 pub(crate) fn unended(l: &str) -> &str {
     let bare = l.trim_end_matches(';').trim_end();
     let letter = bare.rfind(['#', '&']).is_some_and(|i| bare.len() > i + 1 && bare[i + 1..].chars().all(|c| c.is_ascii_alphanumeric() || c == '#'));
-    if letter && l.len() > bare.len() { &l[..bare.len() + 1] } else { bare }
+    // A blank before the `;` was trimmed too, and may be longer than one byte.
+    if letter && l[bare.len()..].starts_with(';') { &l[..bare.len() + 1] } else { bare }
 }
 
 /// If a line that starts with a word for styling or links is one, and not a box of that name with an arrow.
