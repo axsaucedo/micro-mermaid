@@ -165,6 +165,13 @@ fn groups_inside_each_other_have_a_limit() {
 }
 
 #[test]
+fn a_very_long_arrow_is_as_long_as_one_of_ten() {
+    let size = |dashes: usize| place(&format!("flowchart TD\n a {}> b", "-".repeat(dashes))).size;
+    assert_eq!(size(20), size(40));
+    assert!(size(4).1 < size(20).1, "and one below the limit has its own length");
+}
+
+#[test]
 fn an_arrow_needs_no_blanks() {
     assert_eq!(boxes(&place("flowchart TD\n a-->order")).len(), 2);
 }

@@ -296,12 +296,13 @@ pub fn name(l: &str) -> usize {
     end
 }
 
-/// How much longer than the shortest one an arrow such as `---->` or `====` is, and the shortest one.
+/// How much longer than the shortest one an arrow such as `---->` or `====` is, and the shortest one. No more than 10:
+/// each is a layer to place, and the picture says nothing else by it.
 fn longer(l: &str) -> (usize, &str) {
     let sign = l.trim_start_matches('<').chars().next().filter(|c| "-=".contains(*c)).unwrap_or(' ');
     let same = l.len() - l.trim_start_matches(sign).len();
     let more = same.saturating_sub(if l[same..].starts_with('>') { 2 } else { 3 });
-    (more, &l[more..])
+    (more.min(10), &l[more..])
 }
 
 type Arrow<'a> = (String, Stroke, Option<[bool; 2]>, &'a str);
