@@ -2,7 +2,7 @@
 // checked on random ones too.
 mod help;
 use help::*;
-use micro_mermaid::{Drawing, Face, Look, Point, Role, Shape, Step};
+use micro_mermaid::{Drawing, Face, Look, Point, Role, Shape, Step, draw};
 
 #[test]
 fn a_chain_goes_down_or_right() {
@@ -182,6 +182,17 @@ fn a_source_has_no_more_than_50000_letters() {
     let source = |n: usize| format!("flowchart TD\n a\n%%{}", "é".repeat(n - 18));
     assert_eq!(boxes(&place(&source(50_000))).len(), 1);
     assert!(error(&source(50_001)).starts_with("line 1: more than 50000 letters"));
+}
+
+#[test]
+fn no_control_character_comes_out() {
+    let out = |source: &str| match draw(source, 700.0, &|_, _| (8.0, 17.0)) {
+        Ok(d) => format!("{:?}{:?}", words(&d).join(" ").contains(char::is_control), notes(&d).join(" ").contains(char::is_control)),
+        Err(e) => format!("{:?}", e.to_string().contains(char::is_control)),
+    };
+    let sources = ["flowchart TD\n a[\"x\u{1b}[31my\"]", "flowchart TD\n a[\"#155;\"]", "flowchart TD\n a --\u{1b}o b", "flowchart TD\n a\n click a \u{1b}"];
+    let bad: Vec<&str> = sources.into_iter().filter(|s| out(s).contains("true")).collect();
+    assert!(bad.is_empty(), "{bad:?}");
 }
 
 #[test]

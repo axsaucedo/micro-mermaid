@@ -161,6 +161,8 @@ pub fn draw(source: &str, width: f64, measure: Measure) -> Result<Drawing, Error
     if source.chars().count() > 50_000 {
         return wrong(1, "more than 50000 letters are not drawn");
     }
+    // The words go on to a page or a terminal, and none of these can be seen there.
+    let source = &source.replace(|c: char| c.is_control() && !matches!(c, '\n' | '\t'), " ");
     // To measure is the slow part, and the same words are asked for again at each width.
     let known = std::cell::RefCell::new(std::collections::HashMap::new());
     let measure: Measure = &|text, face| {
@@ -348,7 +350,7 @@ pub(crate) fn plain(text: &str, line: usize, left_out: &mut Vec<Error>) -> Resul
         let html = rest.strip_prefix("&#");
         let number = html.or(rest.strip_prefix('#')).unwrap_or("");
         let (digits, after) = number.split_at(number.find(|c: char| !c.is_ascii_digit()).unwrap_or(number.len()));
-        let letter = digits.parse().ok().and_then(char::from_u32).filter(|c| *c >= ' ' && (html.is_some() || after.starts_with(';')));
+        let letter = digits.parse().ok().and_then(char::from_u32).filter(|c| !c.is_control() && (html.is_some() || after.starts_with(';')));
         if let Some(c) = letter {
             out.push(c);
             rest = after.strip_prefix(';').unwrap_or(after);

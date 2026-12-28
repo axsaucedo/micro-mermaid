@@ -27,7 +27,7 @@ flowchart LR
 1. **Shapes, not pictures.** The caller has a canvas and a font already, and draws sharp letters that can be selected. The cost: a stranger has to write the drawing, and `examples/svg.rs` is there to start from.
 2. **No font inside.** The caller says how large a line of text is, so the boxes fit the font that is used.
 3. **No dependencies.** That is the point of the crate.
-4. **Nothing is guessed.** What cannot change the meaning is passed over and said. Whatever could change it is an error with its line.
+4. **Nothing is guessed.** What cannot change the meaning is passed over and said. Whatever could change it is an error with its line. Control characters are read as blanks, so none is in the words or in an error.
 5. **Three kinds of diagram.** The others are left out on purpose, to stay small.
 6. **Colours are turned for a dark page.** It was made for a reader on a dark terminal. On a white page they are wrong, and that is the first thing to change if others ask for it.
 7. **A source has limits.** More than 50 groups inside each other are an error with its line, since the layout calls itself for each. An arrow is no more than 10 layers longer than the shortest one, however many dashes it has, since a length only places its boxes. These two numbers are our own. More than 500 arrows in a flowchart and more than 50000 letters are an error, as with Mermaid's own `maxEdges` and `maxTextSize`.
