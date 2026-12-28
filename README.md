@@ -4,7 +4,7 @@ A small Mermaid renderer in pure Rust: no browser, no Node, no dependencies. It 
 
 ![A film: the source of three diagrams grows line by line on the left, and the picture grows with it on the right.](docs/film.svg)
 
-It is not released yet, and it reads a part of Mermaid. [What it draws](#what-it-draws) and [what it refuses](#what-it-refuses) are below.
+It reads a part of Mermaid. [What it draws](#what-it-draws) and [what it refuses](#what-it-refuses) are below.
 
 ## Try it
 
@@ -24,7 +24,7 @@ Open `flow.svg` in a browser. It is this picture:
 
 ```toml
 [dependencies]
-micro-mermaid = { git = "https://github.com/axsaucedo/micro-mermaid" }
+micro-mermaid = "0.1"
 ```
 
 ```rust

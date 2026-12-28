@@ -2,8 +2,6 @@
 name = "micro-mermaid"
 version = "0.1.0"
 edition = "2024"
-# The guard against an accident: taken out in the commit that publishes.
-publish = false
 license = "Apache-2.0"
 description = "A small Mermaid renderer in pure Rust: flowcharts, sequence and state diagrams as plain shapes. No browser, no Node, no dependencies."
 repository = "https://github.com/axsaucedo/micro-mermaid"
