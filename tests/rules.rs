@@ -172,6 +172,19 @@ fn a_very_long_arrow_is_as_long_as_one_of_ten() {
 }
 
 #[test]
+fn a_flowchart_has_no_more_than_500_arrows() {
+    let side = |c: char| (0..23).map(|i| format!("{c}{i}")).collect::<Vec<_>>().join(" & ");
+    assert!(error(&format!("flowchart TD\n {} --> {}", side('a'), side('b'))).starts_with("line 2: more than 500 arrows"));
+}
+
+#[test]
+fn a_source_has_no_more_than_50000_letters() {
+    let source = |n: usize| format!("flowchart TD\n a\n%%{}", "é".repeat(n - 18));
+    assert_eq!(boxes(&place(&source(50_000))).len(), 1);
+    assert!(error(&source(50_001)).starts_with("line 1: more than 50000 letters"));
+}
+
+#[test]
 fn an_arrow_needs_no_blanks() {
     assert_eq!(boxes(&place("flowchart TD\n a-->order")).len(), 2);
 }

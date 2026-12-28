@@ -224,6 +224,10 @@ impl Chart {
             let (long, r) = longer(rest);
             let (text, stroke, heads, r) = arrow(r, n, &mut self.left_out)?;
             let (to, r) = self.several(r, n, group)?;
+            // As many as Mermaid draws. A short line with `&` asks for each pair, so they are counted before they are made.
+            if self.edges.len() + from.len() * to.len() > 500 {
+                return wrong(n, "more than 500 arrows are not drawn");
+            }
             for (from, to) in from.iter().flat_map(|f| to.iter().map(|t| (*f, *t))) {
                 self.edges.push(Edge { from, to, text: text.clone(), stroke, heads: heads.unwrap_or_default(), seen: heads.is_some(), look: Look::default(), long, line: n });
             }

@@ -25,7 +25,7 @@
 //! - shapes of boxes other than `[ ]`, `( )`, `([ ])`, `[( )]` and `{ }`, and `a@{ }`
 //! - arrows with a circle or a cross, with a name, and from a box to itself
 //! - a group, a box round rows or a note that does not end, that ends twice, or a second group of one name
-//! - more than 50 groups inside each other
+//! - more than 50000 letters, 500 arrows in a flowchart, or 50 groups inside each other
 //! - states in states, `<<fork>>`, `<<choice>>` and `--`
 //! - in a sequence `par`, `critical`, `break`, `rect`, `box`, `create`, `destroy`, `autonumber`, `title`, `link`,
 //!   a message with `x` or with two heads, and a second message after a `;`
@@ -156,6 +156,10 @@ pub type Measure<'a> = &'a dyn Fn(&str, Face) -> Point;
 /// Read a diagram and place its parts. If it is wider than `width`, its words are broken into
 /// shorter lines, as far as that goes: the result can still be wider, and is then the caller's to shrink.
 pub fn draw(source: &str, width: f64, measure: Measure) -> Result<Drawing, Error> {
+    // As much as Mermaid reads.
+    if source.chars().count() > 50_000 {
+        return wrong(1, "more than 50000 letters are not drawn");
+    }
     // To measure is the slow part, and the same words are asked for again at each width.
     let known = std::cell::RefCell::new(std::collections::HashMap::new());
     let measure: Measure = &|text, face| {
