@@ -155,6 +155,16 @@ fn an_error_names_its_line_and_the_word() {
 }
 
 #[test]
+fn groups_inside_each_other_have_a_limit() {
+    let nested = |n: usize| format!("flowchart TD\n{} a\n{}", (0..n).map(|i| format!(" subgraph g{i}\n")).collect::<String>(), " end\n".repeat(n));
+    assert_eq!(boxes(&place(&nested(50))).len(), 1);
+    assert!(error(&nested(51)).starts_with("line 52: more than 50 groups"));
+    // A group goes into a later one that names it, so it gets as deep without one that stays open.
+    let named: String = (1..51).map(|i| format!(" subgraph g{i}\n g{}\n end\n", i - 1)).collect();
+    assert!(error(&format!("flowchart TD\n subgraph g0\n a\n end\n{named}")).starts_with("line 152: more than 50 groups"));
+}
+
+#[test]
 fn an_arrow_needs_no_blanks() {
     assert_eq!(boxes(&place("flowchart TD\n a-->order")).len(), 2);
 }

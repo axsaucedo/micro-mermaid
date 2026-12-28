@@ -30,6 +30,7 @@ flowchart LR
 4. **Nothing is guessed.** What cannot change the meaning is passed over and said. Whatever could change it is an error with its line.
 5. **Three kinds of diagram.** The others are left out on purpose, to stay small.
 6. **Colours are turned for a dark page.** It was made for a reader on a dark terminal. On a white page they are wrong, and that is the first thing to change if others ask for it.
+7. **A source has limits.** More than 50 groups inside each other are an error with its line, since the layout calls itself for each. The number is our own.
 
 ## Tests
 

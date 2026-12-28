@@ -96,8 +96,10 @@ pub fn read((n, way): (usize, &str), lines: &[(usize, &str)]) -> Result<Chart, E
         let l = unended(l);
         match l.split_whitespace().next().unwrap_or("") {
             "end" if l == "end" => {
-                if open.pop().is_none() {
-                    return wrong(n, "\"end\" without a subgraph");
+                let Some((_, from)) = open.pop() else { return wrong(n, "\"end\" without a subgraph") };
+                // The layout calls itself for each group in a group. One that was closed before can be in this one by its name.
+                if (0..c.nodes.len()).any(|i| std::iter::successors(Some(i), |i| c.nodes[*i].parent).filter(|i| c.nodes[*i].kind == Kind::Group).nth(50).is_some()) {
+                    return wrong(from, "more than 50 groups inside each other are not drawn");
                 }
             }
             "subgraph" => {

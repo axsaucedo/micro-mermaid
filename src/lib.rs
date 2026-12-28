@@ -25,6 +25,7 @@
 //! - shapes of boxes other than `[ ]`, `( )`, `([ ])`, `[( )]` and `{ }`, and `a@{ }`
 //! - arrows with a circle or a cross, with a name, and from a box to itself
 //! - a group, a box round rows or a note that does not end, that ends twice, or a second group of one name
+//! - more than 50 groups inside each other
 //! - states in states, `<<fork>>`, `<<choice>>` and `--`
 //! - in a sequence `par`, `critical`, `break`, `rect`, `box`, `create`, `destroy`, `autonumber`, `title`, `link`,
 //!   a message with `x` or with two heads, and a second message after a `;`
