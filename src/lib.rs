@@ -25,7 +25,8 @@
 //! - shapes of boxes other than `[ ]`, `( )`, `([ ])`, `[( )]` and `{ }`, and `a@{ }`
 //! - arrows with a circle or a cross, with a name, and from a box to itself
 //! - a group, a box round rows or a note that does not end, that ends twice, or a second group of one name
-//! - more than 50000 letters, 500 arrows in a flowchart, or 50 groups inside each other
+//! - more than 50000 letters, 500 arrows in a flowchart, or 50 groups inside each other, and arrows that go past
+//!   very many boxes, all taken together
 //! - states in states, `<<fork>>`, `<<choice>>` and `--`
 //! - in a sequence `par`, `critical`, `break`, `rect`, `box`, `create`, `destroy`, `autonumber`, `title`, `link`,
 //!   a message with `x` or with two heads, and a second message after a `;`
@@ -189,7 +190,7 @@ pub fn draw(source: &str, width: f64, measure: Measure) -> Result<Drawing, Error
     let Some((n, first)) = lines.next() else { return wrong(1, "the diagram is empty") };
     let (kind, rest) = first.split_once(char::is_whitespace).unwrap_or((first, ""));
     let lines: Vec<(usize, &str)> = lines.collect();
-    let place: Box<dyn Fn(f64) -> Drawing> = match kind {
+    let place: Box<dyn Fn(f64) -> Result<Drawing, Error>> = match kind {
         "flowchart" | "graph" => {
             let chart = flow::read((n, rest.trim()), &joined(source, &lines))?;
             Box::new(move |wrap| layout::place(&chart, &Words { measure, wrap }))
@@ -200,16 +201,16 @@ pub fn draw(source: &str, width: f64, measure: Measure) -> Result<Drawing, Error
         }
         "sequenceDiagram" if rest.is_empty() => {
             let talk = sequence::read(&lines)?;
-            Box::new(move |wrap| sequence::place(&talk, &Words { measure, wrap }))
+            Box::new(move |wrap| Ok(sequence::place(&talk, &Words { measure, wrap })))
         }
         _ => return wrong(n, format!("\"{kind}\" is not a kind that is drawn: flowchart, sequence and state diagrams are")),
     };
-    let mut best = place(200.0);
+    let mut best = place(200.0)?;
     for wrap in [165.0, 135.0, 110.0] {
         if best.size.0 <= width {
             break;
         }
-        let next = place(wrap);
+        let next = place(wrap)?;
         // Words in more lines are worse to read, so only for a picture that is clearly narrower.
         if next.size.0 < best.size.0 * 0.97 {
             best = next;

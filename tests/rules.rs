@@ -178,6 +178,15 @@ fn a_flowchart_has_no_more_than_500_arrows() {
 }
 
 #[test]
+fn the_ways_of_all_arrows_have_a_limit() {
+    // Few boxes and arrows, but half of them go past all the others.
+    let chain = (0..250).map(|i| format!(" b{i} --> b{}\n", i + 1)).collect::<String>();
+    let past = |n: usize| format!("flowchart TD\n{chain}{}", " b0 --> b250\n".repeat(n));
+    assert!(error(&past(249)).starts_with("line 500: all arrows together are too long"));
+    assert_eq!(boxes(&place(&past(1))).len(), 251);
+}
+
+#[test]
 fn a_source_has_no_more_than_50000_letters() {
     let source = |n: usize| format!("flowchart TD\n a\n%%{}", "é".repeat(n - 18));
     assert_eq!(boxes(&place(&source(50_000))).len(), 1);

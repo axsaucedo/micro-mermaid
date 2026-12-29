@@ -9,7 +9,7 @@
 use crate::flow::{Chart, Kind};
 use std::f64::consts::PI;
 
-use crate::{Drawing, HEAD, Label, Point, Role, Shape, Step, Stroke, Words, head, spread};
+use crate::{Drawing, Error, HEAD, Label, Point, Role, Shape, Step, Stroke, Words, head, spread, wrong};
 
 /// What is laid out: a box, or a group with all in it. Its places are from its top left corner.
 struct Part {
@@ -54,23 +54,26 @@ struct Run {
     items: Vec<usize>,
 }
 
-pub fn place(chart: &Chart, words: &Words) -> Drawing {
+/// More points than this are not placed: each takes its time in every try.
+const POINTS: usize = 20_000;
+
+pub fn place(chart: &Chart, words: &Words) -> Result<Drawing, Error> {
     // Each group is ordered by itself. So it is all placed again, with the arrows into the groups in
     // the order in which they came from above the last time, and then so with those from below. The
     // one with the fewest crossings is taken.
     let far = Far::default();
     let place = || level(chart, None, chart.right, &[], words, &far);
-    let mut all = vec![place()];
+    let mut all = vec![place()?];
     let start = far.take();
     for below in [false, true] {
         far.replace(start.clone());
         for _ in 0..if start.is_empty() { 0 } else { 3 } {
             far.borrow_mut().retain(|k, _| k.2 == below);
-            all.push(place());
+            all.push(place()?);
         }
     }
     let all = all.into_iter().min_by_key(|p| crossings(&p.shapes)).unwrap();
-    Drawing { size: all.size, shapes: all.shapes, left_out: chart.left_out.clone() }
+    Ok(Drawing { size: all.size, shapes: all.shapes, left_out: chart.left_out.clone() })
 }
 
 /// Where an arrow of a group is at its other end, across: of which group, which arrow, and if that is below.
@@ -88,7 +91,7 @@ fn crossings(shapes: &[Shape]) -> usize {
     lines.iter().enumerate().map(|(i, a)| lines[i + 1..].iter().filter(|b| cross(a, b)).count()).sum()
 }
 
-fn part(chart: &Chart, n: usize, right: bool, gates: &[Gate], words: &Words, far: &Far) -> Part {
+fn part(chart: &Chart, n: usize, right: bool, gates: &[Gate], words: &Words, far: &Far) -> Result<Part, Error> {
     let node = &chart.nodes[n];
     let mut shapes = Vec::new();
     let stroke = if node.look.dashed { Stroke::Dashed } else { Stroke::Solid };
@@ -97,7 +100,7 @@ fn part(chart: &Chart, n: usize, right: bool, gates: &[Gate], words: &Words, far
         const PAD: f64 = 16.0;
         // As in Mermaid, a group runs its own way only if no arrow goes into it or out of it.
         let right = node.right.filter(|_| gates.is_empty()).unwrap_or(right);
-        let inner = level(chart, Some(n), right, gates, words, far);
+        let inner = level(chart, Some(n), right, gates, words, far)?;
         // The title has a band of its own over all else, and stands there between the arrows that
         // come in from above: as it is written if it can, else broken once, else the group gets wider.
         let mut stops: Vec<f64> = inner.gates.iter().filter(|g| !right && g.1.1 < 1.0).map(|g| g.1.0).collect();
@@ -126,7 +129,7 @@ fn part(chart: &Chart, n: usize, right: bool, gates: &[Gate], words: &Words, far
         let gates: Vec<(usize, Point)> = inner.gates.into_iter().map(|(e, p)| (e, add(p, by))).collect();
         label.put((PAD + before + at + label.w / 2.0, 10.0 + label.h / 2.0), Role::Group, &mut shapes);
         shapes.extend(inner.shapes.into_iter().map(|s| moved(s, by)));
-        return Part { size, shapes, gates };
+        return Ok(Part { size, shapes, gates });
     }
     let label = words.label(&node.text);
     let (w, h) = ((label.w + 32.0).max(72.0), label.h + 22.0);
@@ -161,7 +164,7 @@ fn part(chart: &Chart, n: usize, right: bool, gates: &[Gate], words: &Words, far
         shapes.push(Shape::Rect { at: (small, small), size: (size.0 - 2.0 * small, size.1 - 2.0 * small), radius: x - small, role: Role::Edge, stroke: Stroke::Solid });
     }
     label.put((x, if node.kind == Kind::Cylinder { y + LID / 2.0 } else { y }), role, &mut shapes);
-    Part { size, shapes, gates: Vec::new() }
+    Ok(Part { size, shapes, gates: Vec::new() })
 }
 
 /// How far the lid of a cylinder curves.
@@ -190,7 +193,7 @@ fn inset(kind: Kind, right: bool, off: f64, (across, down): Point) -> f64 {
 }
 
 /// All that is directly in a group, or in the chart, and the gates of the group.
-fn level(chart: &Chart, of: Option<usize>, right: bool, gates: &[Gate], words: &Words, far: &Far) -> Part {
+fn level(chart: &Chart, of: Option<usize>, right: bool, gates: &[Gate], words: &Words, far: &Far) -> Result<Part, Error> {
     let turn = |p: Point| if right { (p.1, p.0) } else { p };
     let ids: Vec<usize> = (0..chart.nodes.len()).filter(|i| chart.nodes[*i].parent == of).collect();
     let find = |n| chart.child(of, n).and_then(|c| ids.iter().position(|i| *i == c));
@@ -221,6 +224,12 @@ fn level(chart: &Chart, of: Option<usize>, right: bool, gates: &[Gate], words: &
         layers.push(if out { end } else { 0 });
     }
 
+    // Counted before they are made.
+    let points = |r: &Run| 2 * (layers[r.items[1]] - layers[r.items[0]]);
+    if let Some(longest) = runs.iter().max_by_key(|r| points(r)).filter(|_| runs.iter().map(points).sum::<usize>() > POINTS) {
+        return wrong(chart.edges[longest.edge].line, "all arrows together are too long to be drawn, and this is the longest");
+    }
+
     let mut inner: Vec<Vec<Gate>> = vec![Vec::new(); ids.len()];
     for r in &runs {
         for side in 0..2 {
@@ -229,7 +238,7 @@ fn level(chart: &Chart, of: Option<usize>, right: bool, gates: &[Gate], words: &
             }
         }
     }
-    let parts: Vec<Part> = ids.iter().zip(&inner).map(|(n, g)| part(chart, *n, right, g, words, far)).collect();
+    let parts: Vec<Part> = ids.iter().zip(&inner).map(|(n, g)| part(chart, *n, right, g, words, far)).collect::<Result<_, _>>()?;
     // Where an arrow passes the border of a part, across and down, if it goes on inside.
     let gate = |i: usize, e: usize| parts.get(i).and_then(|p| p.gates.iter().find(|g| g.0 == e)).map(|g| turn(g.1));
     let sizes = parts.iter().map(|p| turn(p.size)).chain(gates.iter().map(|_| (0.0, 0.0)));
@@ -419,7 +428,7 @@ fn level(chart: &Chart, of: Option<usize>, right: bool, gates: &[Gate], words: &
             }
         }
     }
-    out
+    Ok(out)
 }
 
 struct Pen {
@@ -643,14 +652,15 @@ fn across(items: &[Item], rows: &[Vec<usize>]) -> Vec<f64> {
     let mut from_left: Vec<usize> = (0..items.len()).collect();
     from_left.sort_by(|a, b| x[*a].total_cmp(&x[*b]));
     for i in from_left {
-        let (mut whole, mut todo) = (Vec::new(), vec![i]);
+        let (mut whole, mut todo, mut inside) = (Vec::new(), vec![i], vec![false; items.len()]);
         while let Some(n) = todo.pop() {
             if !std::mem::replace(&mut seen[n], true) {
                 whole.push(n);
+                inside[n] = true;
                 todo.extend(items[n].links.iter().flatten().map(|l| l.to));
             }
         }
-        let room = rows.iter().flat_map(|r| r.windows(2)).filter(|w| whole.contains(&w[1]) && !whole.contains(&w[0])).map(|w| x[w[1]] - x[w[0]] - gap(w[0], w[1]));
+        let room = rows.iter().flat_map(|r| r.windows(2)).filter(|w| inside[w[1]] && !inside[w[0]]).map(|w| x[w[1]] - x[w[0]] - gap(w[0], w[1]));
         let room = room.fold(f64::MAX, f64::min);
         whole.iter().filter(|_| room < f64::MAX).for_each(|n| x[*n] -= room);
     }

@@ -30,7 +30,7 @@ flowchart LR
 4. **Nothing is guessed.** What cannot change the meaning is passed over and said. Whatever could change it is an error with its line. Control characters are read as blanks, so none is in the words or in an error.
 5. **Three kinds of diagram.** The others are left out on purpose, to stay small.
 6. **Colours are turned for a dark page.** It was made for a reader on a dark terminal. On a white page they are wrong, and that is the first thing to change if others ask for it.
-7. **A source has limits.** More than 50 groups inside each other are an error with its line, since the layout calls itself for each. An arrow is no more than 10 layers longer than the shortest one, however many dashes it has, since a length only places its boxes. These two numbers are our own. More than 500 arrows in a flowchart and more than 50000 letters are an error, as with Mermaid's own `maxEdges` and `maxTextSize`.
+7. **A source has limits.** More than 50 groups inside each other are an error with its line, since the layout calls itself for each. An arrow is no more than 10 layers longer than the shortest one, however many dashes it has, since a length only places its boxes. All arrows together pass no more than 20000 points, two for each layer, counted before they are placed, since each takes its time in every try. These three numbers are our own. More than 500 arrows in a flowchart and more than 50000 letters are an error, as with Mermaid's own `maxEdges` and `maxTextSize`.
 
 ## Tests
 
