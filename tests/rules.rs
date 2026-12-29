@@ -78,7 +78,13 @@ fn a_sequence_has_a_row_for_each_message() {
     let d = place("sequenceDiagram\n participant A as One\n A->>B: first\n B-->>A: second\n Note over A: third\n alt yes\n A->>A: fourth\n else no\n B->>A: fifth\n end");
     let y = |t: &str| d.shapes.iter().find_map(|s| match s { Shape::Text { middle, text, .. } if text == t => Some(middle.1), _ => None }).unwrap_or_else(|| panic!("no {t}"));
     let rows = ["first", "second", "third", "yes", "fourth", "no", "fifth"].map(y);
-    assert!(rows.windows(2).all(|w| w[0] < w[1]), "{rows:?}");
+    assert!(rows.windows(2).all(|w| w[0] + 17.0 <= w[1]), "no words over others: {rows:?}");
+    assert!(words(&d).contains(&"One") && !words(&d).contains(&"A"), "a name takes the place of the letter");
+    // Who sends and who receives. The third line is of the fourth row, which comes back to where it began.
+    let (all, lines) = (boxes(&d), arrows(&d));
+    let ends: Vec<Point> = lines.iter().map(|l| (l[0].0, l[l.len() - 1].0)).collect();
+    let runs = |i: usize, a: usize, b: usize| [(ends[i].0, all[a]), (ends[i].1, all[b])].iter().all(|(x, b)| b.0.0 < *x && *x < b.1.0);
+    assert!(runs(0, 0, 1) && runs(1, 1, 0) && runs(2, 0, 0) && runs(3, 1, 0), "{ends:?}");
 }
 
 #[test]
@@ -217,6 +223,15 @@ fn an_arrow_has_two_heads_or_is_not_seen() {
         let (tips, all) = (heads(&d), boxes(&d));
         assert_eq!(tips.len(), 2, "{arrow}");
         assert!(tips.iter().all(|t| on_border(*t, &all)) && tips[0] != tips[1]);
+    }
+    // One head else, that is no thin line and opens towards where the arrow comes from.
+    for source in ["flowchart TD\n a --> b", "flowchart LR\n a --> b", "flowchart TD\n a ==> b", "flowchart TD\n a -.-> b", "flowchart TD\n a -. words .-> b", "flowchart TD\n a -- words --> b", "stateDiagram-v2\n a --> b"] {
+        let d = place(source);
+        let all: Vec<&Vec<Point>> = d.shapes.iter().filter_map(|s| match s { Shape::Polygon { points, role: Role::Edge } => Some(points), _ => None }).collect();
+        assert_eq!(all.len(), 1, "{source}");
+        let (tip, a, b) = (all[0][0], all[0][1], all[0][2]);
+        let back = if source.contains("LR") { tip.0 - (a.0 + b.0) / 2.0 } else { tip.1 - (a.1 + b.1) / 2.0 };
+        assert!(back > 0.0 && (a.0 - b.0).hypot(a.1 - b.1) > back / 2.0, "{source}: {:?}", all[0]);
     }
     let d = place("flowchart TD\n a ~~~ b");
     let all = boxes(&d);
