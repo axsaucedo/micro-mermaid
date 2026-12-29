@@ -10,6 +10,12 @@ pub enum Kind {
     /// `[( )]`, as a database is drawn.
     Cylinder,
     Diamond,
+    /// `(( ))`
+    Circle,
+    /// `{{ }}`
+    Hexagon,
+    /// `[[ ]]`, with a second line at both sides.
+    Framed,
     /// Where a state diagram starts, and where it ends.
     Start,
     End,
@@ -262,11 +268,11 @@ impl Chart {
         }
         let (id, rest) = l.split_at(end);
         let i = self.node(id, group);
-        let kinds = [("([", "])", Kind::Stadium), ("[(", ")]", Kind::Cylinder), ("[", "]", Kind::Box), ("(", ")", Kind::Round), ("{", "}", Kind::Diamond)];
+        let kinds = [("([", "])", Kind::Stadium), ("[(", ")]", Kind::Cylinder), ("((", "))", Kind::Circle), ("{{", "}}", Kind::Hexagon), ("[[", "]]", Kind::Framed), ("[", "]", Kind::Box), ("(", ")", Kind::Round), ("{", "}", Kind::Diamond)];
         for (open, close, kind) in kinds {
             let Some(r) = rest.strip_prefix(open) else { continue };
             if let Some(c) = r.chars().next().filter(|c| "[({/\\".contains(*c)) {
-                return wrong(n, format!("the box \"{open}{c}\" of \"{id}\" is not drawn: [ ], ( ), ([ ]), [( )] and {{ }} are"));
+                return wrong(n, format!("the box \"{open}{c}\" of \"{id}\" is not drawn: [ ], ( ), ([ ]), [( )], [[ ]], (( )), {{{{ }}}} and {{ }} are"));
             }
             // In quotes the closing bracket is a letter like others.
             let from = r.strip_prefix('"').map_or(0, |q| q.find('"').map_or(r.len(), |i| i + 2));

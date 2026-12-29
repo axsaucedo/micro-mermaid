@@ -114,8 +114,12 @@ fn whole_lines_are_bold_or_italic() {
 
 #[test]
 fn arrows_end_on_the_border_of_each_shape() {
-    for way in ["TD", "LR"] {
-        let d = place(&format!("flowchart {way}\n a --> x([a stadium]) --> y[(\"some<br/>rows\")] --> z{{is it so?}} --> w(round)\n a --> y\n a --> z\n a --> w\n x --> w"));
+    let old = "a --> x([a stadium]) --> y[(\"some<br/>rows\")] --> z{is it so?} --> w(round)\n a --> y\n a --> z\n a --> w\n x --> w";
+    let new = "a --> x((a circle)) --> y[[\"some<br/>rows\"]] --> z{{is it so?}} --> w{{\"one<br/>two<br/>three<br/>four<br/>five\"}}\n a --> y\n a --> z\n a --> w\n x --> w";
+    let many = |to: &str| format!("a & b & c & d & e & f & g --> {to}");
+    let (circle, hexagon) = (many("x((\"a circle with many<br/>words in it\"))"), many("x{{\"one<br/>two<br/>three<br/>four<br/>five\"}}"));
+    for (way, (source, count)) in ["TD", "LR"].into_iter().flat_map(|w| [(old, (5, 8)), (new, (5, 8)), (&*circle, (8, 7)), (&*hexagon, (8, 7))].map(|s| (w, s))) {
+        let d = place(&format!("flowchart {way}\n {source}"));
         // The outline of each shape as short lines, and how near to it each head ends.
         let mut outlines: Vec<Vec<Point>> = Vec::new();
         for s in &d.shapes {
@@ -136,9 +140,53 @@ fn arrows_end_on_the_border_of_each_shape() {
             (p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy)
         }).fold(f64::MAX, f64::min);
         let tips: Vec<Point> = d.shapes.iter().filter_map(|s| match s { Shape::Polygon { points, role: Role::Edge } => Some(points[0]), _ => None }).collect();
-        assert_eq!((outlines.len(), tips.len()), (5, 8));
+        assert_eq!((outlines.len(), tips.len()), count, "{source}");
         for tip in tips {
-            assert!(far(tip) < 0.3, "{way}: a head ends {} from the border", far(tip));
+            assert!(far(tip) < 0.3, "{way}: a head ends {} from the border\n{source}", far(tip));
+        }
+    }
+}
+
+#[test]
+fn the_words_of_a_circle_a_hexagon_and_a_framed_box_are_inside() {
+    for words in ["x", "some words", "a line that is long enough", "one<br/>two<br/>three<br/>four<br/>five", "a line that is long enough<br/>and<br/>three more<br/>under it"] {
+        // How far inside of its shape a point is, at each height.
+        for (open, close) in [("((", "))"), ("{{", "}}"), ("[[", "]]")] {
+            let d = place(&format!("flowchart TD\n a{open}\"{words}\"{close}"));
+            let corners = d.shapes.iter().find_map(|s| match s {
+                Shape::Rect { at, size, role: Role::Node, .. } => Some(vec![*at, (at.0 + size.0, at.1 + size.1)]),
+                Shape::Polygon { points, role: Role::Node } => Some(points.clone()),
+                _ => None,
+            }).expect("a shape");
+            let most = |of: fn(&Point) -> f64, way: f64| corners.iter().map(|p| of(p) * way).fold(f64::MIN, f64::max) * way;
+            let (left, right, top, bottom) = (most(|p| p.0, -1.0), most(|p| p.0, 1.0), most(|p| p.1, -1.0), most(|p| p.1, 1.0));
+            let (wide, high) = (right - left, bottom - top);
+            let edge = |y: f64| match open {
+                "((" => wide / 2.0 - ((wide / 2.0).powi(2) - (y - top - high / 2.0).powi(2)).max(0.0).sqrt(),
+                "{{" => {
+                    let points = d.shapes.iter().find_map(|s| match s { Shape::Polygon { points, role: Role::Node } if points.len() == 6 => Some(points), _ => None }).expect("6 corners");
+                    let flat = points.iter().filter(|p| p.1 == top).map(|p| p.0 - left).fold(f64::MAX, f64::min);
+                    assert!(flat > 4.0, "it has points at its sides");
+                    flat * (y - top - high / 2.0).abs() / (high / 2.0)
+                }
+                _ => {
+                    let lines: Vec<f64> = d.shapes.iter().filter_map(|s| match s { Shape::Path { from, role: Role::Node, .. } => Some(from.0), _ => None }).collect();
+                    assert!(lines.len() == 2 && (lines[0] - left - (right - lines[1])).abs() < 0.01, "a line at both sides: {lines:?}");
+                    lines[0] - left
+                }
+            };
+            assert!(open != "((" || (wide - high).abs() < 0.01, "a circle is round");
+            let mut count = 0;
+            for s in &d.shapes {
+                let Shape::Text { middle, text, .. } = s else { continue };
+                count += 1;
+                let half = text.chars().count() as f64 * 4.0;
+                for y in [middle.1 - 8.5, middle.1 + 8.5] {
+                    let room = edge(y) + 3.0;
+                    assert!(y > top + 3.0 && y < bottom - 3.0 && middle.0 - half >= left + room && middle.0 + half <= right - room, "{open}{text}{close} is not inside");
+                }
+            }
+            assert!(count >= words.split("<br/>").count(), "all words are there");
         }
     }
 }
@@ -393,7 +441,7 @@ fn what_cannot_change_the_meaning_is_passed_over_and_said() {
 fn what_could_change_the_meaning_is_refused() {
     for (kind, lines) in [
         ("flowchart TD\n a --> b", &[
-            "a@{ shape: cyl }", "a e1@--> c", "c[[x]]", "c((x))", "c>x]", "c[/x/]", "c{{x}}", "a --x c", "a --o c", "a <--x c", "a -.x c", "a --> a", "a --> c &", "a b", "end", "direction LR", "title x",
+            "a@{ shape: cyl }", "a e1@--> c", "c(((x)))", "c>x]", "c[/x/]", "c{{{x}}}", "c[[[x]]]", "c((x)", "c[[x]", "c{{x}", "a --x c", "a --o c", "a <--x c", "a -.x c", "a --> a", "a --> c &", "a b", "end", "direction LR", "title x",
             "click --> c", "style --> c", "class a-->c x", "class", "c[one --> d[two]", "c[one --> d(two)]", "c[5\" disk]", "c[\"x<sup>2</sup>\"]", "c[\"`_x_`\"]", "c[\"<i>x\"]", "subgraph g(foo)\n d\n end", "subgraph g\n d", "accDescr {\n x\n }",
         ][..]),
         ("stateDiagram-v2\n a --> b", &[

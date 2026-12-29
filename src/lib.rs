@@ -22,7 +22,7 @@
 //! Refused:
 //! - every kind of diagram but `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram` and `stateDiagram-v2`
 //! - the directions `RL` and `BT`
-//! - shapes of boxes other than `[ ]`, `( )`, `([ ])`, `[( )]` and `{ }`, and `a@{ }`
+//! - shapes of boxes other than `[ ]`, `( )`, `([ ])`, `[( )]`, `[[ ]]`, `(( ))`, `{{ }}` and `{ }`, and `a@{ }`
 //! - arrows with a circle or a cross, with a name, and from a box to itself
 //! - a group, a box round rows or a note that does not end, that ends twice, or a second group of one name
 //! - more than 50000 letters, 500 arrows in a flowchart, or 50 groups inside each other, and arrows that go past

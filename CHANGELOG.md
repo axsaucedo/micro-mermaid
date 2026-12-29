@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released
+
+- Flowcharts draw circles `(( ))`, hexagons `{{ }}` and boxes with a second line at both sides `[[ ]]`.
+
 ## 0.1.0 - 2026-12-28
 
 First release.

@@ -52,7 +52,7 @@ fn main() -> Result<(), micro_mermaid::Error> {
 **Flowcharts** (`flowchart`, `graph`)
 
 - Directions `TD`, `TB` and `LR`
-- Boxes `a`, `a[ ]`, `a( )`, `a([ ])`, `a[( )]` and `a{ }`
+- Boxes `a`, `a[ ]`, `a( )`, `a([ ])`, `a[( )]`, `a[[ ]]`, `a(( ))`, `a{{ }}` and `a{ }`
 - Arrows `-->`, `---`, `-.->`, `-.-`, `==>`, `===`, `<-->` and `~~~`, with words on them, in chains and with `&`
 - `subgraph`, also one in another
 - `classDef`, `class`, `:::`, `style` and `linkStyle`, for fill, line, words, dashes and wide lines
@@ -68,7 +68,7 @@ fn main() -> Result<(), micro_mermaid::Error> {
 
 ## What it refuses
 
-Class, ER, Gantt, pie, git graph and all other kinds of diagram. Inside the three kinds: the directions `RL` and `BT`, boxes such as `(( ))` and `{{ }}`, an arrow from a box to itself, `par`, `rect`, `autonumber`, states inside states and forks. The top of [src/lib.rs](src/lib.rs) has the whole list.
+Class, ER, Gantt, pie, git graph and all other kinds of diagram. Inside the three kinds: the directions `RL` and `BT`, boxes such as `((( )))` and `[/ /]`, an arrow from a box to itself, `par`, `rect`, `autonumber`, states inside states and forks. The top of [src/lib.rs](src/lib.rs) has the whole list.
 
 You then get an error with its line, and no picture:
 

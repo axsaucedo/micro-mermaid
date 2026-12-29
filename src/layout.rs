@@ -141,6 +141,10 @@ fn part(chart: &Chart, n: usize, right: bool, gates: &[Gate], words: &Words, far
         }
         Kind::Stadium => (w + h * 0.4, h),
         Kind::Cylinder => (w, h + 2.0 * LID),
+        // The corners of the words are inside here too.
+        Kind::Circle => [label.w.hypot(label.h) + 16.0; 2].into(),
+        Kind::Hexagon => (w + 2.0 * h * POINT, h),
+        Kind::Framed => (w + 2.0 * FRAME, h),
         Kind::Start | Kind::End => (16.0, 16.0),
         _ => (w, h),
     };
@@ -156,7 +160,15 @@ fn part(chart: &Chart, n: usize, right: bool, gates: &[Gate], words: &Words, far
             shapes.push(Shape::Polygon { points, role: Role::Node });
             shapes.push(Shape::Path { from: (0.0, LID), steps: half(LID, 1.0).skip(1).map(Step::Line).collect(), role: Role::Node, stroke: Stroke::Solid });
         }
+        Kind::Hexagon => {
+            let flat = size.1 * POINT;
+            let points = vec![(flat, 0.0), (size.0 - flat, 0.0), (size.0, y), (size.0 - flat, size.1), (flat, size.1), (0.0, y)];
+            shapes.push(Shape::Polygon { points, role: Role::Node });
+        }
         k => shapes.push(rect(radius(k, size.1))),
+    }
+    for x in [FRAME, size.0 - FRAME].into_iter().filter(|_| node.kind == Kind::Framed) {
+        shapes.push(Shape::Path { from: (x, 0.0), steps: vec![Step::Line((x, size.1))], role: Role::Node, stroke });
     }
     // The dot, which is all of a start and the middle of an end. It is filled as the head of an arrow is.
     let small = match node.kind { Kind::Start => 0.0, Kind::End => 4.0, _ => x };
@@ -169,10 +181,14 @@ fn part(chart: &Chart, n: usize, right: bool, gates: &[Gate], words: &Words, far
 
 /// How far the lid of a cylinder curves.
 const LID: f64 = 7.0;
+/// How far the sides of a hexagon stick out, as a part of its height.
+const POINT: f64 = 0.25;
+/// How far inside the second line at the sides of a box is.
+const FRAME: f64 = 8.0;
 
 fn radius(kind: Kind, high: f64) -> f64 {
     match kind {
-        Kind::Stadium | Kind::Start | Kind::End => high / 2.0,
+        Kind::Stadium | Kind::Circle | Kind::Start | Kind::End => high / 2.0,
         Kind::Round => (high / 2.0).min(18.0),
         _ => 6.0,
     }
@@ -184,7 +200,12 @@ fn inset(kind: Kind, right: bool, off: f64, (across, down): Point) -> f64 {
     match kind {
         Kind::Diamond => off / half * down / 2.0,
         Kind::Cylinder if !right => LID * (1.0 - (1.0 - (off / half).powi(2)).max(0.0).sqrt()),
-        Kind::Stadium | Kind::Round | Kind::Start | Kind::End => {
+        Kind::Hexagon if right => off / half * across * POINT,
+        Kind::Hexagon => {
+            let flat = down * POINT;
+            (off - half + flat).max(0.0) / flat * down / 2.0
+        }
+        Kind::Stadium | Kind::Round | Kind::Circle | Kind::Start | Kind::End => {
             let r = radius(kind, if right { across } else { down });
             r - (r * r - (off - half + r).max(0.0).powi(2)).max(0.0).sqrt()
         }
@@ -317,7 +338,12 @@ fn level(chart: &Chart, of: Option<usize>, right: bool, gates: &[Gate], words: &
     for same in ends.chunk_by(|a, b| (a.0, a.1) == (b.0, b.1)) {
         let (i, side, ..) = same[0];
         let (middle, wide) = (x[i], items[i].across);
-        let most = if chart.nodes[ids[i]].kind == Kind::Diamond { 0.2 * wide } else { (0.5 * wide - 12.0).max(0.0) };
+        let most = match chart.nodes[ids[i]].kind {
+            Kind::Diamond => 0.2 * wide,
+            // Further out its border runs almost along the arrow.
+            Kind::Circle => 0.3 * wide,
+            _ => (0.5 * wide - 12.0).max(0.0),
+        };
         let want: Vec<Point> = same.iter().map(|e| {
             let by = e.2 - middle;
             // Straight if that can be, and else not at the corner.
