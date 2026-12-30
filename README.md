@@ -27,6 +27,8 @@ Open `flow.svg` in a browser. It is this picture:
 micro-mermaid = "0.1"
 ```
 
+Version 0.1.0 on crates.io does not know the boxes `a[[ ]]`, `a(( ))` and `a{{ }}` yet, and gives an error for them. This repository does: `micro-mermaid = { git = "https://github.com/axsaucedo/micro-mermaid" }`.
+
 ```rust
 fn main() -> Result<(), micro_mermaid::Error> {
     let source = "flowchart LR\n a[Client] --> b[Server]";
@@ -88,7 +90,7 @@ Read the first number for your own documents, since the mending was done with th
 
 ## Work on it
 
-`make` lists the commands. `make test` and `make lint` run before a commit. The architecture is in [adrs/](adrs/README.md).
+`make` lists the commands. `make test` and `make lint` run before a commit, and `make test-all` runs every test to the end and counts them. The architecture is in [adrs/](adrs/README.md).
 
 ## License
 
