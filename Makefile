@@ -32,7 +32,10 @@ test-all: setup ## all tests, to the end whatever one of them says, and how many
 	  awk -v all=$$all -v code=$$code '/^test result:/ { ok += $$4; red += $$6 } \
 	    END { none = all - ok - red; printf "test-all: %d of %d tests passed, %d failed, %d did not run\n", ok, all, red, none; exit code ? code : (none != 0 || !all) }' $(OUT)
 
-lint: ## clippy and the documentation, with warnings as errors
+# Without cargo fmt --check: the code is laid out by hand, and rustfmt would change it in 209 places.
+lint: ## clippy, the documentation and the Python of docs/, with warnings as errors
+	@command -v ruff > /dev/null || { echo "missing: ruff, which reads the Python"; exit 1; }
+	@ruff check --quiet --no-cache --select F,E9 docs
 	@cargo clippy --quiet --all-targets -- -D warnings
 	@RUSTDOCFLAGS="-D warnings" cargo doc --quiet --no-deps
 
