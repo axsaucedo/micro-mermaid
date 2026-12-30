@@ -23,7 +23,8 @@ test: ## the rules of the layout, on the examples and on random and broken diagr
 # Every test there is, and none is left out: the files of tests/, those in src/ and the examples in the documentation. `make
 # pictures` judges nothing. None goes by the clock. It is red too if a test is marked as ignored.
 JOBS ?= 4
-OUT := $(CURDIR)/tmp/test-all.txt
+# override: test-all writes over it, so nobody else says where it is.
+override OUT := tmp/test-all.txt
 test-all: setup ## all tests, to the end whatever one of them says, and how many there were: JOBS=4
 	@mkdir -p $(dir $(OUT)) && cargo test --no-run
 	@all=$$(cargo test --quiet --no-fail-fast -- --list 2>/dev/null | grep -c ': test$$'); \
