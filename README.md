@@ -88,7 +88,7 @@ Read the first number for your own documents, since the mending was done with th
 
 ## Work on it
 
-`make` lists the commands. `make test` and `make lint` run before a commit. The architecture is in [adrs/](adrs/README.md).
+`make` lists the commands. `make test` and `make lint` run before a commit, and `make test-all` runs every test to the end and counts them. The architecture is in [adrs/](adrs/README.md).
 
 ## License
 
